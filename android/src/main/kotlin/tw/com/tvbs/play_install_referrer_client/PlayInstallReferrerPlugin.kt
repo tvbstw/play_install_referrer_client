@@ -20,7 +20,7 @@ class PlayInstallReferrerPlugin : FlutterPlugin, MethodCallHandler {
     private lateinit var channel: MethodChannel
     private val pendingResults = ArrayList<Result>(1)
     private var referrerClient: InstallReferrerClient? = null
-    private var referrerDetails: ReferrerDetails? = null
+    private var referrerData: Map<String, Any?>? = null
     private var referrerError: Pair<String, String>? = null
 
     private val isInstallReferrerPending: Boolean
@@ -32,7 +32,7 @@ class PlayInstallReferrerPlugin : FlutterPlugin, MethodCallHandler {
     private val isInstallReferrerResolved: Boolean
         @Synchronized
         get() {
-            return referrerDetails != null || referrerError != null
+            return referrerData != null || referrerError != null
         }
 
     override fun onAttachedToEngine(@NonNull flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
@@ -95,7 +95,11 @@ class PlayInstallReferrerPlugin : FlutterPlugin, MethodCallHandler {
                 InstallReferrerClient.InstallReferrerResponse.OK -> {
                     referrerClient?.let {
                         try {
-                            referrerDetails = it.installReferrer
+                            referrerData = it.installReferrer.toResultMap()
+                            if (referrerData == null) {
+                                Log.w("InstallReferrer", "Install referrer service returned empty details.")
+                                referrerError = Pair("EMPTY_REFERRER_DETAILS", "Install referrer service returned no data.")
+                            }
                         } catch (e: DeadObjectException) {
                             Log.e("InstallReferrer", "DeadObjectException while fetching referrer: ${e.message}", e)
                             referrerError = Pair("DEAD_OBJECT_EXCEPTION", "Service connection lost while retrieving data.")
@@ -142,18 +146,8 @@ class PlayInstallReferrerPlugin : FlutterPlugin, MethodCallHandler {
 
     @Synchronized
     private fun resolveInstallReferrerResult(@NonNull result: Result) {
-        referrerDetails?.let {
-            result.success(
-                mapOf(
-                    "installReferrer" to it.installReferrer,
-                    "referrerClickTimestampSeconds" to it.referrerClickTimestampSeconds,
-                    "installBeginTimestampSeconds" to it.installBeginTimestampSeconds,
-                    "referrerClickTimestampServerSeconds" to it.referrerClickTimestampServerSeconds,
-                    "installBeginTimestampServerSeconds" to it.installBeginTimestampServerSeconds,
-                    "installVersion" to it.installVersion,
-                    "googlePlayInstantParam" to it.googlePlayInstantParam
-                )
-            )
+        referrerData?.let {
+            result.success(it)
             return
         }
         referrerError?.let {
@@ -177,5 +171,24 @@ class PlayInstallReferrerPlugin : FlutterPlugin, MethodCallHandler {
         } catch (e: Exception) {
             Log.e("InstallReferrer", "Failed to retry connection: ${e.message}", e)
         }
+    }
+}
+
+// ReferrerDetails keeps the service's Bundle privately and its getters dereference it
+// without a null check; some devices (e.g. vivo V2553, Android 16) return a null Bundle.
+internal fun ReferrerDetails?.toResultMap(): Map<String, Any?>? {
+    if (this == null) return null
+    return try {
+        mapOf(
+            "installReferrer" to installReferrer,
+            "referrerClickTimestampSeconds" to referrerClickTimestampSeconds,
+            "installBeginTimestampSeconds" to installBeginTimestampSeconds,
+            "referrerClickTimestampServerSeconds" to referrerClickTimestampServerSeconds,
+            "installBeginTimestampServerSeconds" to installBeginTimestampServerSeconds,
+            "installVersion" to installVersion,
+            "googlePlayInstantParam" to googlePlayInstantParam
+        )
+    } catch (e: NullPointerException) {
+        null
     }
 }

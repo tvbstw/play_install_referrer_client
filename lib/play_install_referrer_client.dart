@@ -92,6 +92,8 @@ class PlayInstallReferrer {
   /// Get installation referrer details.
   ///
   /// Throws an exception on iOS and if Google Play Services are not available on Android.
+  /// Also throws a [PlatformException] with code `EMPTY_REFERRER_DETAILS` when the
+  /// Install Referrer service returns no data.
   static Future<ReferrerDetails> get installReferrer async {
     final Map details = await _channel.invokeMethod('getInstallReferrer');
 

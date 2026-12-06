@@ -3,7 +3,7 @@
 [![CI](https://github.com/tvbstw/play_install_referrer_client/actions/workflows/ci.yml/badge.svg)](https://github.com/tvbstw/play_install_referrer_client/actions/workflows/ci.yml)
 
 A Flutter plugin for the Android Play Install Referrer API.
-The plugins throws an exception on iOS and on Android if Google Play Services are not available.
+The plugins throws an exception on iOS and on Android if Google Play Services are not available, or if the Install Referrer service returns no data (error code `EMPTY_REFERRER_DETAILS`).
 
 ## Usage
 

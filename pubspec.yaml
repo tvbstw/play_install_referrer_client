@@ -2,7 +2,7 @@ name: play_install_referrer_client
 description: >
   A Flutter plugin for the Android Play Install Referrer API.
   You can use it to securely retrieve referral content from Google Play.
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/tvbstw/play_install_referrer_client
 repository: https://github.com/tvbstw/play_install_referrer_client
 
