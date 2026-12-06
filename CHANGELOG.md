@@ -1,3 +1,6 @@
+## 1.0.1
+* Fixes an Android crash (`NullPointerException`) when the Install Referrer service returns no data. The call now fails with a `PlatformException` whose code is `EMPTY_REFERRER_DETAILS`.
+
 ## 1.0.0
 * Initial TVBS-maintained release as `play_install_referrer_client`.
 * Requires Flutter 3.44 or later and Dart 3.12 or later.
