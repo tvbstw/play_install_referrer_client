@@ -97,6 +97,7 @@ class PlayInstallReferrerPlugin : FlutterPlugin, MethodCallHandler {
                         try {
                             referrerData = it.installReferrer.toResultMap()
                             if (referrerData == null) {
+                                Log.w("InstallReferrer", "Install referrer service returned empty details.")
                                 referrerError = Pair("EMPTY_REFERRER_DETAILS", "Install referrer service returned no data.")
                             }
                         } catch (e: DeadObjectException) {
